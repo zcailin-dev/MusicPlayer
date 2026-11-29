@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="MusicPlayer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid AllowDrop="True"
+          Background="{ThemeResource 窗口背景}"
+          DragEnter="Window_DragEnter"
+          DragOver="Window_DragOver"
+          DragLeave="Window_DragLeave"
+          Drop="Window_Drop">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= 上半部分 ================= -->
+        <Grid Grid.Row="0" Padding="16" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 顶部标题 -->
+            <TextBlock Grid.Row="0" x:Name="title" Text="未在播放"
+                       FontSize="24" FontWeight="Bold" Foreground="{ThemeResource 主文字}"/>
+
+            <!-- 主体：左播放器 + 右列表 -->
+            <Grid Grid.Row="1" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ================= 左：碟片 / 歌词（双页切换） ================= -->
+                <Grid Grid.Column="0" RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid x:Name="PageViewport" Grid.Row="0" SizeChanged="PageViewport_SizeChanged">
+                        <!-- 第 1 页：碟片 -->
+                        <Grid x:Name="DiscPage" Background="Transparent">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="DiscTranslate" X="0"/>
+                            </Grid.RenderTransform>
+
+                            <Border CornerRadius="12" Background="{ThemeResource 卡片背景}"/>
+
+                            <Viewbox Stretch="Uniform" Margin="24">
+                                <Grid Width="400" Height="400" RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <RotateTransform x:Name="discRotation" Angle="0"/>
+                                    </Grid.RenderTransform>
+                                    <Ellipse Fill="#111" Stroke="#333" StrokeThickness="2"/>
+                                    <Ellipse Width="360" Height="360" Stroke="#2A2A2A" StrokeThickness="1"/>
+                                    <Ellipse Width="300" Height="300" Stroke="#252525" StrokeThickness="1"/>
+                                    <Ellipse Width="240" Height="240" Stroke="#202020" StrokeThickness="1"/>
+                                    <Ellipse Width="130" Height="130" Fill="#C0392B"/>
+                                    <Ellipse Width="110" Height="110" Fill="#E74C3C"/>
+                                    <Ellipse Width="18" Height="18" Fill="#0A0A0A"/>
+                                    <Ellipse Width="10" Height="10" Fill="#1A1A1A"/>
+                                </Grid>
+                            </Viewbox>
+
+                            <MediaPlayerElement x:Name="mePlayer"
+                                AreTransportControlsEnabled="False"
+                                AutoPlay="False"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                Width="1" Height="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- 第 2 页：歌词（初始停在右侧视口外） -->
+                        <Grid x:Name="LyricsPage" Background="Transparent">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="LyricsTranslate" X="1000"/>
+                            </Grid.RenderTransform>
+
+                            <Border CornerRadius="12" Background="{ThemeResource 卡片背景}"/>
+                            <Grid Padding="18">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="歌词" FontSize="13" Foreground="{ThemeResource 次文字}" Margin="0,0,0,8"/>
+                                <ScrollViewer x:Name="LyricsScrollViewer" Grid.Row="1"
+                                              VerticalScrollMode="Enabled" VerticalScrollBarVisibility="Hidden"
+                                              HorizontalScrollMode="Disabled">
+                                    <StackPanel x:Name="LyricsPanel" Spacing="2"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+
+                    <!-- 指示点：点一下切过去，点当前页再点回到碟片 -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                                Spacing="10" Margin="0,2,0,0">
+                        <Ellipse x:Name="DotDisc" Width="10" Height="10" Fill="White" Tapped="Disc_Tapped"/>
+                        <Ellipse x:Name="DotLyrics" Width="10" Height="10" Fill="#66FFFFFF" Tapped="Lyrics_Tapped"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ================= 右：搜索栏 + 列表 ================= -->
+                <Grid Grid.Column="1" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 搜索栏 -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <CheckBox x:Name="allchecked" Content="全选"    Foreground="{ThemeResource 主文字}" Click="selectall"/>
+                        <TextBlock Text="搜索：" VerticalAlignment="Center" Foreground="{ThemeResource 主文字}"/>
+                        <TextBox x:Name="SearchBox" Width="180" PlaceholderText="搜索歌曲" TextChanged="SearchBox_TextChanged" />
+                        <Button x:Name="ManageButton" Content="管理" Click="ToggleManageMode_Click"/>
+                        <Button x:Name="ThemeButton" Content="🌙" FontSize="14" Padding="8,4"
+                                Click="ToggleTheme_Click" ToolTipService.ToolTip="切换深色 / 浅色"/>
+                    </StackPanel>
+
+                    <!-- ⭐ 重点在这里：把列表和操作栏放在一个新的 Grid 里，分为上下两行 -->
+                    <Grid Grid.Row="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <!-- 操作栏的高度 -->
+                            <RowDefinition Height="*"/>
+                            <!-- 列表占据剩余空间 -->
+                        </Grid.RowDefinitions>
+
+                        <!-- 管理模式的操作栏：放在第 0 行，它显示时，会把下面的列表往下挤，而不是盖住 -->
+                        <StackPanel x:Name="ManageActionPanel" Grid.Row="0" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,8">
+                            <TextBlock Text="管理模式" Foreground="{ThemeResource 主文字}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock x:Name="SelectionHint" Text="未选择" FontSize="14" Foreground="{ThemeResource 次文字}"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <Button  Content="移出列表" Margin="0,0,5,0" Click="intolist"/>
+                            <Button Content="删除选中" Click="DeletePermanently_Click" Margin="0,0,5,0"/>
+                            <Button Content="退出管理" Click="ToggleManageMode_Click"/>
+                        </StackPanel>
+
+                        <!-- 正常歌曲列表：放在第 1 行 -->
+                        <ListView x:Name="lvPlayList" Grid.Row="1"
+                  SelectionMode="Single" IsItemClickEnabled="True"
+                  RightTapped="lvPlayList_RightTapped"
+                  ItemClick="PlayList_ItemClick">
+                            <!-- 每项只留两行文字：菜单移到整表共用的右键菜单里 -->
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Vertical" Padding="6">
+                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource 主文字}"/>
+                                        <TextBlock Text="{Binding FullName}" FontSize="11" Foreground="{ThemeResource 次文字}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+
+                        <!-- 管理模式列表：也放在第 1 行，和正常列表交替显示 -->
+                        <ListView x:Name="SongListView" Grid.Row="1"
+                  SelectionMode="Single" IsItemClickEnabled="False"
+                  Visibility="Collapsed">
+                            <!-- 里面的 DataTemplate 保持你原来的不变 -->
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Vertical" Padding="6">
+                                        <CheckBox Background="Transparent" Click="selec" BorderThickness="0" IsChecked="{Binding IsChecked,Mode=TwoWay}" >
+                                            <TextBlock Text="{Binding Name}"   FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource 主文字}"/>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ================= 底部控制栏 ================= -->
+        <Border Grid.Row="1" Background="{ThemeResource 控制栏背景}" Padding="24,12"
+                BorderThickness="0,1,0,0" BorderBrush="{ThemeResource 分隔线}">
+            <StackPanel Spacing="10">
+                <!-- 第一行：时间 + 进度条 -->
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TextCurrentTime" Text="00:00" VerticalAlignment="Center" Foreground="{ThemeResource 次文字}"/>
+                    <Slider x:Name="SeekSlider" Grid.Column="1" Minimum="0" VerticalAlignment="Center"
+                            ValueChanged="OnSeekValueChanged" PointerPressed="OnSeekDragStarted"
+                            PointerReleased="OnSeekDragCompleted" PointerCaptureLost="OnSeekDragCompleted"/>
+                    <TextBlock x:Name="TextTimeDisplay" Grid.Column="2" Text="00:00 / 00:00" VerticalAlignment="Center" Foreground="{ThemeResource 次文字}"/>
+                </Grid>
+
+                <!-- 第二行：按钮组 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- 左：添加 -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Button x:Name="btnAdd" Padding="8" Click="ScanAllDrives_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE710;" FontSize="14"/>
+                                <TextBlock Text="扫描歌曲"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="btnAddByPath" Padding="8">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE8E5;" FontSize="14"/>
+                                <TextBlock Text="添加歌曲"/>
+                            </StackPanel>
+                            <Button.Flyout>
+                                <Flyout Placement="Bottom">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Padding="4">
+                                        <TextBox x:Name="tbSongPath" Width="320" PlaceholderText="输入歌曲文件夹路径，如 D:\Music"/>
+                                        <Button Content="确定" Style="{ThemeResource AccentButtonStyle}" Click="BrowseFolder_Click"/>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- 中：控制 -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                        <Button x:Name="btnMode" Click="CyclePlayMode" Padding="10" Background="Transparent">
+                            <FontIcon x:Name="ModeIcon" FontFamily="Segoe Fluent Icons" Glyph="&#xE8EE;"/>
+                        </Button>
+                        <Button x:Name="btnPrev" Click="PlayPrevious" Padding="10" Background="Transparent">
+                            <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE892;"/>
+                        </Button>
+                        <Button x:Name="btnpyaler" Click="TogglePlayPause" Padding="14" CornerRadius="24" Width="52" Height="52">
+                            <FontIcon x:Name="IconPlay" FontFamily="Segoe Fluent Icons" Glyph="&#xE768;"/>
+                        </Button>
+                        <Button x:Name="btnNext" Click="PlayNext" Padding="10" Background="Transparent">
+                            <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE893;"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- 右：音量 -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE767;" FontSize="16"/>
+                        <Slider x:Name="VolumeSlider" Width="120" Minimum="0" Maximum="100" Value="50" VerticalAlignment="Center" ValueChanged="OnVolumeChanged"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

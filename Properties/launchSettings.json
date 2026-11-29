@@ -1,0 +1,10 @@
+﻿{
+  "profiles": {
+    "音乐播放 (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "音乐播放 (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

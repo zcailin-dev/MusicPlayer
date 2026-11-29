@@ -1,0 +1,1 @@
+MainPackage=C:\Users\Administeraos\source\repos\音乐播放\bin\x86\Debug\net8.0-windows10.0.19041.0\win-x86\音乐播放_1.0.1.0_x86_Debug.msix

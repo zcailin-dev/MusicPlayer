@@ -1,0 +1,5 @@
+MainPackage=C:\Users\Administeraos\source\repos\音乐播放\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\音乐播放_1.0.1.0_x64_Debug.msix
+ResourcePack=C:\Users\Administeraos\source\repos\音乐播放\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\音乐播放_1.0.1.0_scale-100.msix
+ResourcePack=C:\Users\Administeraos\source\repos\音乐播放\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\音乐播放_1.0.1.0_scale-125.msix
+ResourcePack=C:\Users\Administeraos\source\repos\音乐播放\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\音乐播放_1.0.1.0_scale-150.msix
+ResourcePack=C:\Users\Administeraos\source\repos\音乐播放\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\音乐播放_1.0.1.0_scale-400.msix
