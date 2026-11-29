@@ -69,5 +69,7 @@ It is an MSIX-packaged app, so running the raw `bin\...\MusicPlayer.exe` will fa
 A personal project. The UI is in Chinese; an English/localized build is a possible next step.
 
 ## License
+[Fiverr profile](https://www.fiverr.com/johnsmih23)
+
 
 MIT
